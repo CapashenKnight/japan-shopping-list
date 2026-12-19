@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Japan shopping list</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8242b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#14110f);--card:light-dark(#fff,#211c19);--ink:light-dark(#1c1714,#f3ece6);--mute:light-dark(#6f645c,#b3a79e);--red:#c8242b;--red2:light-dark(#fde3e1,#4a1a1b);--blue:light-dark(#dfe9fb,#1b2a45);--line:light-dark(#eadfd5,#352d28);--ok:light-dark(#2f7a46,#7fd19a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}
+.stats{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.16);border-radius:12px;padding:6px 10px;font-size:14px}
+.stat b{font-size:20px;margin-right:4px}
+.bar{height:6px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--bg);position:sticky;z-index:4;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav button,.seg button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:inherit;font-size:15px}
+nav button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;gap:6px;padding:10px 12px 0}
+.seg button{flex:1}
+.hide{display:flex;align-items:center;gap:8px;padding:8px 14px 0;color:var(--mute);font-size:14px}
+.hide input{width:20px;height:20px;accent-color:var(--red)}
+main{max-width:720px;margin:0 auto;padding:4px 12px calc(40px + env(safe-area-inset-bottom))}
+h2{font-size:17px;margin:18px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{color:var(--mute);font-weight:500;font-size:13px}
+.row{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.chk{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--mute);background:none;display:grid;place-items:center;padding:0;margin-top:2px;cursor:pointer}
+.chk svg{width:18px;height:18px;opacity:0}
+.done .chk{background:var(--ok);border-color:var(--ok)}
+.done .chk svg{opacity:1}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.body{flex:1}
+.pic{flex:none;width:60px;height:60px;border-radius:10px;background:#fff;object-fit:contain;border:1px solid var(--line)}
+.done .pic{opacity:.5}
+.t{font-weight:800;font-size:16px}
+.who{font-size:13px;color:var(--mute)}
+.w{font-size:14px;color:var(--mute);margin-top:3px}
+.n{font-size:14px;margin-top:3px}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;font-weight:800}
+.M{background:var(--red2);color:light-dark(#9b1a20,#ffb3b0)}
+.T{background:var(--blue);color:light-dark(#1d4a9e,#a9c4ff)}
+.star{flex:none;border:0;background:none;color:var(--mute);font-size:22px;width:44px;height:44px;margin:-6px -8px -6px 0;cursor:pointer}
+.star[aria-pressed=true]{color:#e0a400}
+.sync{font-size:12px;opacity:.85;margin-top:6px}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+button:focus-visible{outline:3px solid #e0a400;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Japan shopping list</h1>
+  <div class="stats">
+    <div class="stat"><b id="sM">0</b>must-buys left</div>
+    <div class="stat"><b id="sF">0</b>friends still need a gift</div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="sync" id="sync">Loading saved ticks…</div>
+</header>
+<div class="seg">
+  <button id="vPerson" aria-pressed="true">By person</button>
+  <button id="vStore" aria-pressed="false">By store</button>
+</div>
+<nav id="filters"></nav>
+<label class="hide"><input type="checkbox" id="hideDone"> Hide items I already bought</label>
+<main id="list"></main>
+<script>
+{
+const ITEMS=[
+["j1","Joss","MGEX Unicorn Gundam Ver.Ka","M","Akihabara on Dec 31 (Yodobashi Akiba, Radio Kaikan, Mandarake); Gundam Base Tokyo, Odaiba","Gundam","Top priority. Sells out, grab it on sight"],
+["j2","Joss","HG Calibarn (Permet Score 5, red/clear)","M","Gundam Base Tokyo, Odaiba; Akihabara second-hand shops","Gundam","Top priority. Ask staff if not on the shelf"],
+["j3","Joss","MG Barbatos","M","Akihabara (Yodobashi Akiba) or Gundam Base Tokyo","Gundam",""],
+["j4","Joss","MG Barbatos Lupus + Option Set","M","Akihabara (Yodobashi Akiba) or Gundam Base Tokyo","Gundam",""],
+["m1","Marina","Japanese tea","M","Kyoto: Ippodo or Gion Tsujiri; Uji for matcha","Kyoto shops",""],
+["m2","Marina","Plain, elegant hair sticks (kanzashi)","M","Kyoto Gion / Higashiyama; Kanazawa Higashi Chaya","Kyoto shops","Simple, not flowery"],
+["m3","Marina","Pink Onitsuka Tiger sneakers","M","Onitsuka Tiger Kyoto (Shijo) or Tokyo (Ginza / Omotesando)","Onitsuka Tiger","Check her size"],
+["m4","Marina","Uniqlo seamless down parka, 57 Olive, M","M","Any Uniqlo","Uniqlo","#1 pick · ¥14,900"],
+["m5","Marina","Uniqlo fleece stand blouson, beige/navy, M","M","Any Uniqlo","Uniqlo","#2 pick · ¥5,990"],
+["m6","Marina","Uniqlo padded utility short jacket, green/mustard check, M","M","Any Uniqlo","Uniqlo","#3 pick · ¥7,990"],
+["m7","Marina","Uniqlo zip-up short denim jacket, M","M","Any Uniqlo","Uniqlo","#4 pick · ¥4,990"],
+["m8","Marina","Uniqlo utility cotton blend parka, wine, hooded, M","M","Any Uniqlo","Uniqlo","#5 pick · ¥5,990"],
+["l1","LABBE","Rayquaza","T","Pokémon Center Kyoto (Takashimaya) or Mega Tokyo","Pokémon Center",""],
+["l2","LABBE","Naruto / Hunter x Hunter item","O","Animate or Jump Shop, Akihabara","Anime shops",""],
+["l3","LABBE","Boo","O","Nintendo Kyoto (Takashimaya) or Nintendo Tokyo (Shibuya Parco)","Nintendo",""],
+["je1","Jero","Arceus","T","Pokémon Center Kyoto or Tokyo","Pokémon Center",""],
+["je2","Jero","Jujutsu Kaisen item","O","Jump Shop / Animate, Akihabara","Anime shops",""],
+["je3","Jero","Bowser","O","Nintendo Kyoto or Tokyo","Nintendo",""],
+["c1","Carlos","Dragon Ball manga vol. 1 in Japanese","T","Any bookstore or Book Off; Mandarake","Anime shops","Cheap and light"],
+["c2","Carlos","Goku on Nimbus","O","Jump Shop, Akihabara figure shops","Anime shops",""],
+["c3","Carlos","Totodile","O","Pokémon Center","Pokémon Center",""],
+["c4","Carlos","Sonic","O","Sega / game shops in Akihabara","Game shops",""],
+["p1","Pato","Yoshi","T","Nintendo Kyoto or Tokyo","Nintendo",""],
+["p2","Pato","Turtwig","O","Pokémon Center","Pokémon Center",""],
+["p3","Pato","Food Wars item","O","Animate / Jump Shop, Akihabara","Anime shops","Older series, harder to find"],
+["cu1","Cue","Gyarados","T","Pokémon Center","Pokémon Center",""],
+["cu2","Cue","Luigi / Yoshi","O","Nintendo Kyoto or Tokyo","Nintendo",""],
+["cu3","Cue","Code Geass / One Piece / Food Wars item","O","Animate, Mandarake, Akihabara","Anime shops",""],
+["cu4","Cue","Dark Souls 3 item","O","Akihabara game shops (Surugaya, Super Potato)","Game shops","Bonus only"],
+["ma1","Mac","Full-art Piplup card","T","Akihabara card shops (Card Rush, Yellow Submarine), Pokémon Center","Pokémon Center",""],
+["ma2","Mac","Vinland Saga item","O","Animate, Mandarake","Anime shops",""],
+["ma3","Mac","Majora's Mask guy (Skull Kid / mask)","O","Nintendo Kyoto or Tokyo","Nintendo",""],
+["ma4","Mac","Candy","O","Don Quijote, any konbini","Konbini & Don Quijote","Easy backup"],
+["a1","Ale Rivero","Monster Hunter Lagiacrus","T","Capcom Store Tokyo (Shibuya Parco), Akihabara","Game shops","Only item on Ale's list"],
+["s1","Santi Rivero","Japan-only KitKat flavors","T","Don Quijote, konbini, Kyoto Station","Konbini & Don Quijote","My guess, ask Ale what Santi likes"],
+["s2","Santi Rivero","Gashapon capsule toy","O","Gashapon Department Store (Ikebukuro) or any machine","Konbini & Don Quijote",""],
+["e1","Escoto","Tokyo Banana","T","Tokyo Station or Narita before flying home","Sweets & airport",""],
+["e2","Escoto","Sugar Butter Tree","O","Tokyo Station","Sweets & airport",""],
+["e3","Escoto","Malebranche Cha no Ka","O","Kyoto Station","Sweets & airport",""],
+["e4","Escoto","Yatsuhashi","O","Kyoto Station, Gion","Sweets & airport",""],
+["e5","Escoto","Kanazawa gold-leaf sweets","O","Kanazawa, Higashi Chaya (Hakuichi)","Sweets & airport",""],
+["e6","Escoto","Japan KitKats","O","Anywhere","Konbini & Don Quijote",""],
+["e7","Escoto","Royce' Nama chocolate","O","Narita airport","Sweets & airport","Buy last, keep it cold"],
+["e8","Escoto","Shiroi Koibito","O","Tokyo Station / airport","Sweets & airport",""],
+["x1","Everyone","Kura Sushi rice cola (try it)","O","Kura Sushi restaurant","Konbini & Don Quijote","Recommendation"]
+].map(([id,who,item,pri,where,store,note])=>({id,who,item,pri,where,store,note}));
+const FRIENDS=[...new Set(ITEMS.filter(i=>i.pri!=="M"&&i.who!=="Everyone").map(i=>i.who))];
+const PEOPLE=[...new Set(ITEMS.map(i=>i.who))];
+const STORES=[...new Set(ITEMS.map(i=>i.store))];
+const LS="jpshop-v1";
+const imgSrc=id=>"img/"+id+".webp";
+let st={got:{},pick:{}};
+try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)st={got:s.got||{},pick:s.pick||{}}}catch(e){}
+let view="person",filt="All",hideDone=false,db=null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pri=i=>i.pri==="M"?"M":(st.pick[i.who]?(st.pick[i.who]===i.id?"T":"O"):i.pri);
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const tick='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function stats(){
+  const m=ITEMS.filter(i=>i.pri==="M"),ml=m.filter(i=>!st.got[i.id]).length;
+  const fl=FRIENDS.filter(f=>!ITEMS.some(i=>i.who===f&&st.got[i.id])).length;
+  $("sM").textContent=ml;$("sF").textContent=fl;
+  const total=m.length+FRIENDS.length,done=(m.length-ml)+(FRIENDS.length-fl);
+  $("prog").style.width=(100*done/total)+"%";
+}
+function rowHTML(i,showWho){
+  const p=pri(i),g=!!st.got[i.id];
+  return `<div class="row${g?" done":""}" data-id="${i.id}">
+<button class="chk" data-a="got" aria-pressed="${g}" aria-label="Bought ${esc(i.item)}">${tick}</button>
+${imgSrc(i.id)?`<img class="pic" alt="" src="${imgSrc(i.id)}">`:""}
+<div class="body"><div class="t">${esc(i.item)}${p==="M"?'<span class="tag M">Must buy</span>':p==="T"?'<span class="tag T">Top pick</span>':""}</div>
+${showWho?`<div class="who">For ${esc(i.who)}</div>`:""}
+<div class="w">${esc(i.where)}</div>${i.note?`<div class="n">${esc(i.note)}</div>`:""}</div>
+${i.pri!=="M"?`<button class="star" data-a="pick" aria-pressed="${p==="T"}" aria-label="Make top pick for ${esc(i.who)}">★</button>`:""}
+</div>`;
+}
+function render(){
+  stats();
+  const groups=view==="person"?PEOPLE:STORES,key=view==="person"?"who":"store";
+  $("filters").innerHTML=["All",...groups].map(g=>`<button data-f="${esc(g)}" aria-pressed="${g===filt}">${esc(g)}</button>`).join("");
+  let html="";
+  for(const g of groups){
+    if(filt!=="All"&&filt!==g)continue;
+    let its=ITEMS.filter(i=>i[key]===g);
+    const left=its.filter(i=>!st.got[i.id]).length;
+    if(view==="person"&&g!=="Joss"&&g!=="Marina"){its=[...its].sort((a,b)=>(pri(a)==="T"?0:1)-(pri(b)==="T"?0:1))}
+    if(hideDone)its=its.filter(i=>!st.got[i.id]);
+    if(!its.length)continue;
+    let sub;
+    if(view==="person"){
+      const anyGot=ITEMS.some(i=>i.who===g&&st.got[i.id]);
+      sub=g==="Everyone"?"optional":(g==="Joss"||g==="Marina")?`${left} left, all must-buy`:(anyGot?"✓ has a gift":"needs at least 1");
+    }else sub=`${left} left`;
+    html+=`<h2>${esc(g)}<small>${esc(sub)}</small></h2>`+its.map(i=>rowHTML(i,view==="store")).join("");
+  }
+  $("list").innerHTML=html||'<div class="empty">Everything here is bought. Nice!</div>';
+}
+let pending={};
+async function persist(id){
+  save();
+  if(!db)return;
+  try{await db.doc("state/"+id).set({v:id.startsWith("pick:")?(st.pick[id.slice(5)]||""):!!st.got[id]});}
+  catch(e){$("sync").textContent="Couldn't save to your account just now. Saved on this phone."}
+}
+document.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");
+  if(f){filt=f.dataset.f;render();return}
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const id=b.closest(".row").dataset.id,it=ITEMS.find(i=>i.id===id);
+  if(b.dataset.a==="got"){st.got[id]=!st.got[id];render();persist(id)}
+  else{st.pick[it.who]=id;render();persist("pick:"+it.who)}
+});
+$("vPerson").addEventListener("click",()=>{view="person";filt="All";$("vPerson").setAttribute("aria-pressed","true");$("vStore").setAttribute("aria-pressed","false");render()});
+$("vStore").addEventListener("click",()=>{view="store";filt="All";$("vStore").setAttribute("aria-pressed","true");$("vPerson").setAttribute("aria-pressed","false");render()});
+$("hideDone").addEventListener("change",e=>{hideDone=e.target.checked;render()});
+render();
+$("sync").textContent="Works offline. Ticks are saved on this phone.";
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
