@@ -13,8 +13,8 @@ const TRIPS=[
  {id:"t1220",date:"2026-12-20",type:"train",seats:["3A","3B","3C","4A","4B"],qrNote:"One QR for both trains (5 tickets).",
   legs:[
    {line:"nex",jp:"成田エクスプレス28号",en:"Narita Express 28",from:"NRT",to:"TYO",dep:"14:20",arr:"15:15",plat:"1/2",car:"12",green:true,layout:"AB_CD"},
-   {line:"tokaido",jp:"東海道新幹線",en:"Tokaido Shinkansen",from:"TYO",to:"KYO",dep:"15:39",arr:"17:51",plat:"16",car:"8",green:true,layout:"AB_CD"}],
-  xfer:{at:"TYO",min:24,steps:["The Narita Express stops deep underground (B5). Take the escalators up.","Follow the blue 東海道新幹線 Tokaido Shinkansen signs to the Shinkansen transfer gate.","Go up to platform 16 and find car 8 on the floor markings. Allow 15 minutes, it is a long walk."]}},
+   {line:"tokaido",jp:"のぞみ265号",en:"Nozomi 265 (Tokaido Shinkansen)",from:"TYO",to:"KYO",dep:"15:39",arr:"17:51",plat:"17",car:"8",green:true,layout:"AB_CD"}],
+  xfer:{at:"TYO",min:24,steps:["The Narita Express stops deep underground (B5). Take the escalators up.","Follow the blue 東海道新幹線 Tokaido Shinkansen signs to the Shinkansen transfer gate.","Go up to platform 17 (changed from 16) for the Nozomi 265, and find car 8 on the floor markings. Allow 15 minutes, it is a long walk."]}},
  {id:"v1226",date:"2026-12-26",type:"van",line:"van",jp:"白川郷・飛騨古川・高山",en:"Tour van: Shirakawa-go, Hida Furukawa, Takayama",dep:"08:00",place:"Hyatt House Kanazawa lobby",note:"Day tour with Adrián."},
  {id:"t1225",date:"2026-12-25",type:"train",seats:["3A","3B","3C","4A","4B"],qrNote:"One QR for both trains (5 tickets).",
   legs:[
@@ -122,12 +122,14 @@ function tickNext(){
   $("tClock").textContent=f.format(now);
   const cur=TRIPS.find(t=>depOf(t)<=now&&now<arrOf(t)&&!isRidden(t)),nx=cur||TRIPS.find(t=>depOf(t)>now&&!isRidden(t));
   if(!nx){$("tNext").innerHTML="";return}
-  const nm=nx.legs?nx.legs[0].jp:nx.jp,en=nx.legs?nx.legs[0].en:nx.en,d=dayInfo(nx.date),L=LINES[nx.legs?nx.legs[0].line:nx.line];
+  const lg=nx.legs?(nx.legs.find(l=>at(nx.date,l.arr)>now)||nx.legs[0]):null;
+  const nm=lg?lg.jp:nx.jp,en=lg?lg.en:nx.en,d=dayInfo(nx.date),L=LINES[lg?lg.line:nx.line];
   let cd,lab;
-  if(cur){cd=`${nx.legs?nx.legs[nx.legs.length-1].arr:nx.dep}<small>arrives</small>`;lab="今 · Now"}
+  if(cur&&lg&&at(nx.date,lg.dep)>now){let m=Math.max(0,Math.round((at(nx.date,lg.dep)-now)/60000));cd=`${m} min<small>to departure</small>`;lab="乗換 · Change, next train"}
+  else if(cur){cd=`${lg?lg.arr:nx.dep}<small>arrives</small>`;lab="今 · Now"}
   else{let m=Math.max(0,Math.round((depOf(nx)-now)/60000));const dd=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;cd=(dd?`${dd}d ${hh}h`:hh?`${hh}h ${mm}m`:`${mm} min`)+`<small>to go</small>`;lab="次 · Next"}
-  const pl=nx.legs?` · platform ${esc(nx.legs[0].plat)}, car ${esc(nx.legs[0].car)}`:"";
-  $("tNext").innerHTML=`<div class="nextbox" style="--c:${L.c}"><div><div class="lab">${lab}</div><div class="what">${esc(nm)} · ${esc(en)}</div><div class="lab">${d.en} ${nx.legs?nx.legs[0].dep:nx.dep}${pl}</div></div><div class="cd">${cd}</div></div>`;
+  const pl=lg?` · platform ${esc(lg.plat)}, car ${esc(lg.car)}`:"";
+  $("tNext").innerHTML=`<div class="nextbox" style="--c:${L.c}"><div><div class="lab">${lab}</div><div class="what">${esc(nm)} · ${esc(en)}</div><div class="lab">${d.en} ${lg?lg.dep:nx.dep}${pl}</div></div><div class="cd">${cd}</div></div>`;
 }
 async function unlock(pass){
   const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),E=window.TICKETS_ENC;

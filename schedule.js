@@ -61,9 +61,9 @@ const DAYS=[
    {t:"11:55",x:"Land at Narita, Terminal 1."},
    {t:"",x:"Optional: send your suitcases to the Hilton Kyoto with Yamato Transport (Black Cat / Kuroneko). Its counters are on the arrivals floor of Terminal 1, after baggage claim and customs. Show the Hilton Kyoto booking, give the guest name and arrival date, pay per bag and keep the receipts. Delivery is normally the next day (Dec 21), to be confirmed at the counter. Keep what you need for 24 to 48 hours in your carry-on."},
    {t:"",x:"Print paper tickets for the trips that need them, at the JR ticket machines or ticket offices, using the booking QR codes. Depending on the ticket and the rail company, you can use the QR directly or must exchange it for a paper ticket. If you can't print them all at Narita, Adrián can help at Kyoto Station."},
-   {t:"14:20",x:"Narita Express from Narita T1, platforms 1/2. Green Car, car 12.",trip:"t1220"},
+   {t:"14:20",x:"Narita Express 28 from Narita T1, platforms 1/2. Green Car, car 12.",trip:"t1220"},
    {t:"15:15",x:"Arrive Tokyo Station. 24 minutes to change: follow the Shinkansen signs."},
-   {t:"15:39",x:"Shinkansen to Kyoto from platform 16. Green Car, car 8.",trip:"t1220"},
+   {t:"15:39",x:"Nozomi 265 (Shinkansen) to Kyoto from platform 17 (changed from 16). Green Car, car 8.",trip:"t1220"},
    {t:"17:51",x:"Arrive Kyoto. Make your own way to the hotel."}],
   bil:"general",reels:["shinkansen","luggage","first","toilet"]},
  {d:"2026-12-21",city:"kyoto",title:"Arashiyama and Kyoto, with Adrián",night:"kyoto",items:[
