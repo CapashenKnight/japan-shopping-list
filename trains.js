@@ -12,19 +12,19 @@ const ST={NRT:["成田空港","Narita Airport T1"],TYO:["東京","Tokyo"],KYO:["
 const TRIPS=[
  {id:"t1220",date:"2026-12-20",type:"train",seats:["3A","3B","3C","4A","4B"],qrNote:"One QR for both trains (5 tickets).",
   legs:[
-   {line:"nex",jp:"成田エクスプレス28号",en:"Narita Express 28",from:"NRT",to:"TYO",dep:"14:20",arr:"15:15",plat:"1/2",car:"12",layout:"AB_CD"},
-   {line:"tokaido",jp:"東海道新幹線",en:"Tokaido Shinkansen",from:"TYO",to:"KYO",dep:"15:39",arr:"17:51",plat:"16",car:"8",layout:"ABC_DE"}],
+   {line:"nex",jp:"成田エクスプレス28号",en:"Narita Express 28",from:"NRT",to:"TYO",dep:"14:20",arr:"15:15",plat:"1/2",car:"12",green:true,layout:"AB_CD"},
+   {line:"tokaido",jp:"東海道新幹線",en:"Tokaido Shinkansen",from:"TYO",to:"KYO",dep:"15:39",arr:"17:51",plat:"16",car:"8",green:true,layout:"AB_CD"}],
   xfer:{at:"TYO",min:24,steps:["The Narita Express stops deep underground (B5). Take the escalators up.","Follow the blue 東海道新幹線 Tokaido Shinkansen signs to the Shinkansen transfer gate.","Go up to platform 16 and find car 8 on the floor markings. Allow 15 minutes, it is a long walk."]}},
  {id:"v1226",date:"2026-12-26",type:"van",line:"van",jp:"白川郷・飛騨古川・高山",en:"Tour van: Shirakawa-go, Hida Furukawa, Takayama",dep:"08:00",place:"Hyatt House Kanazawa lobby",note:"Day tour with Adrián."},
  {id:"t1225",date:"2026-12-25",type:"train",seats:["3A","3B","3C","4A","4B"],qrNote:"One QR for both trains (5 tickets).",
   legs:[
-   {line:"tb",jp:"サンダーバード23号",en:"Thunderbird 23",from:"KYO",to:"TRG",dep:"13:10",arr:"14:03",plat:"0",car:"1",layout:"AB_CD"},
-   {line:"hok",jp:"つるぎ26号",en:"Tsurugi 26 (Hokuriku Shinkansen)",from:"TRG",to:"KNZ",dep:"14:41",arr:"15:39",plat:"11",car:"11",layout:"ABC_DE"}],
+   {line:"tb",jp:"サンダーバード23号",en:"Thunderbird 23",from:"KYO",to:"TRG",dep:"13:10",arr:"14:03",plat:"0",car:"1",green:true,layout:"AB_CD"},
+   {line:"hok",jp:"つるぎ26号",en:"Tsurugi 26 (Hokuriku Shinkansen)",from:"TRG",to:"KNZ",dep:"14:41",arr:"15:39",plat:"11",car:"11",green:true,layout:"AB_CD"}],
   xfer:{at:"TRG",min:38,steps:["Get off the Thunderbird and follow the 北陸新幹線 Hokuriku Shinkansen signs (copper and sky blue) up to the transfer gate (乗換改札).","Go through the gate with your tickets.","Go up to platform 11 for the Tsurugi 26, car 11."]}},
  {id:"t1227",date:"2026-12-27",type:"train",seats:["8A","8B","8C","9A","9B"],qrNote:"One QR for all 5 tickets.",
   legs:[{line:"hok",jp:"かがやき532号",en:"Kagayaki 532 (Hokuriku Shinkansen)",from:"KNZ",to:"NGN",dep:"12:51",arr:"13:56",plat:"12",car:"11",green:true,layout:"AB_CD"}]},
  {id:"v1228",date:"2026-12-28",type:"van",line:"van",jp:"地獄谷野猿公苑",en:"Tour van: snow monkeys",dep:"09:00",place:"Hotel Metropolitan Nagano lobby",note:"Day tour with Adrián."},
- {id:"t1229",date:"2026-12-29",type:"train",seats:["3A","3B"],tbc:true,qrNote:"One QR for all 9 tickets, shared with the other 4 travelers.",
+ {id:"t1229",date:"2026-12-29",type:"train",seats:["3A","3B","3C","3D","4A"],tbc:true,qrNote:"One QR for all 9 tickets, shared with the other 4 travelers.",
   legs:[{line:"hok",jp:"かがやき526号",en:"Kagayaki 526 (Hokuriku Shinkansen)",from:"NGN",to:"TYO",dep:"11:25",arr:"12:52",plat:"13",car:"11",green:true,layout:"AB_CD"}]},
  {id:"v0103",date:"2027-01-03",type:"van",line:"van",jp:"成田空港へ",en:"HiAce van to Narita Airport",dep:"13:00",arr:"15:00",place:"InterContinental Tokyo Bay",note:"9 people and 9 bags.",warn:"A second van and an earlier pickup are still pending with the agency."},
  {id:"f0103",date:"2027-01-03",type:"flight",line:"ana",jp:"全日空 NH180便",en:"ANA NH180 to Mexico City",dep:"16:50",place:"Narita Airport Terminal 1 (ANA check-in is in the South Wing)",note:"Flight home."}
@@ -40,6 +40,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const LS="jptrains-v1",LSS="jptrains-secret";
 let st={ridden:{},seats:{},open:{}};
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const LSP="jptrains-pass";
 let sec=null;try{sec=JSON.parse(localStorage.getItem(LSS)||"null")}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
 const isRidden=t=>t.id in st.ridden?st.ridden[t.id]:arrOf(t)<new Date();
@@ -78,7 +79,7 @@ function tripCard(t){
       body+=`<div class="leg" style="--c:${C.c};--c2:${C.c2}"><div class="lname"><span class="jp">${esc(l.jp)}</span><span class="en">${esc(l.en)}</span></div><div class="facts"><div class="fact big"><b>${esc(l.plat)}</b><small>番線<i>Platform</i></small></div><div class="fact big"><b>${esc(l.car)}</b><small>号車<i>Car</i></small></div><div class="fact"><b>${l.dep}</b><small>${esc(ST[l.from][1].replace(" T1",""))}<i>Departs</i></small></div><div class="fact"><b>${l.arr}</b><small>${esc(ST[l.to][1])}<i>Arrives</i></small></div></div>${seatmap(t,l)}</div>`;
       if(i===0&&t.xfer)body+=`<div class="xfer"><b>乗換 Change at ${esc(ST[t.xfer.at][1])} · ${t.xfer.min} min</b><ol>${t.xfer.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`;
     });
-    if(t.tbc)body+=`<div class="tbc"><span>Our seats (to confirm):</span><input data-seats="${t.id}" value="${esc(seatsOf(t).join(" "))}" placeholder="e.g. 3A 3B 3C 4A 4B" autocomplete="off"></div>`;
+    if(t.tbc)body+=`<div class="tbc"><span>Seats seen on the booking (which 5 are ours is still to be checked):</span><input data-seats="${t.id}" value="${esc(seatsOf(t).join(" "))}" placeholder="e.g. 3A 3B 3C 4A 4B" autocomplete="off"></div>`;
     body+=tix(t);
   }else{
     head=`<div class="carbox"><b>${t.type==="flight"?"✈":"🚐"}</b><small>${t.type==="flight"?"便":"車"}</small></div><div class="tt"><div class="jp">${esc(t.jp)}</div><div class="en">${di.en} · ${esc(t.en)}</div></div><div class="tm">${t.dep}</div>`;
@@ -104,14 +105,13 @@ function routeMap(){
   const[nx,ny]=P("NRT");g+=`<text x="${nx-2}" y="${ny+30}" font-size="20" text-anchor="middle">✈</text></svg>`;
   return`<div class="lcd mapcard"><h3>現在位置 · Where we are now: ${esc(ST[here][1].replace(" T1",""))}</h3>${g}</div>`;
 }
-function unlockBox(){
-  if(sec)return"";
-  return`<div class="unlock"><p>The ticket QR codes and booking codes are locked, so nobody else can see them on the public website. Type the passcode once on this phone and they stay unlocked, even offline.</p><form id="unlockF"><input id="pass" type="password" placeholder="Passcode" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button class="btn" type="submit">Unlock</button></form><div class="err" id="passErr"></div></div>`;
+function unlockBox(msg){
+  return`<div class="unlock"><p>${msg?esc(msg):"The ticket QR codes, hotels and booking codes are locked, so nobody else can see them on the public website. Type the passcode once on this phone and they stay unlocked, even offline."}</p><form class="unlockF"><input name="pass" type="password" placeholder="Passcode" autocomplete="current-password" autocapitalize="none" spellcheck="false"><button class="btn" type="submit">Unlock</button></form><div class="err"></div></div>`;
 }
 function render(){
   const now=new Date();
   $("tLeft").textContent=TRIPS.filter(t=>!isRidden(t)).length;
-  let h=unlockBox()+routeMap(),last="";
+  let h=(sec?"":unlockBox())+routeMap(),last="";
   for(const t of TRIPS){if(t.date!==last){const d=dayInfo(t.date);h+=`<div class="dayh">${d.jp} · ${d.en}</div>`;last=t.date}h+=tripCard(t)}
   if(sec)h+=`<button class="btn light relock" id="relock">Lock the codes again on this phone</button>`;
   $("trains").innerHTML=h;
@@ -148,32 +148,39 @@ $("qrFull").addEventListener("click",hideQR);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("qrFull").hidden)hideQR()});
 $("trains").addEventListener("click",e=>{
   const q=e.target.closest("[data-qr]");if(q){showQR(q.dataset.qr);return}
-  const c=e.target.closest("[data-copy]");
-  if(c){const v=c.dataset.copy,done=()=>{c.textContent="Copied ✓";setTimeout(()=>c.textContent="Copy",1500)};
-    if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{c.textContent="Hold to copy"});else c.textContent="Hold to copy";return}
   const r=e.target.closest("[data-ride]");if(r){const t=TRIPS.find(x=>x.id===r.dataset.ride);st.ridden[t.id]=!isRidden(t);delete st.open[t.id];save();render();return}
   const m=e.target.closest("[data-more]");if(m){st.open[m.dataset.more]=!st.open[m.dataset.more];save();render();return}
-  if(e.target.id==="relock"){sec=null;try{localStorage.removeItem(LSS)}catch(_){}render()}
+  if(e.target.id==="relock")setSec(null)
 });
 $("trains").addEventListener("change",e=>{
   const s=e.target.closest("[data-seats]");
   if(s){const v=(s.value.toUpperCase().match(/\d{1,2}[A-E]/g)||[]);st.seats[s.dataset.seats]=[...new Set(v)];save();render()}
 });
-$("trains").addEventListener("submit",async e=>{
-  if(e.target.id!=="unlockF")return;e.preventDefault();
-  const err=$("passErr");err.textContent="Unlocking…";
-  try{sec=await unlock($("pass").value);try{localStorage.setItem(LSS,JSON.stringify(sec))}catch(_){}render()}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-copy]");if(!c)return;
+  const v=c.dataset.copy,done=()=>{c.textContent="Copied ✓";setTimeout(()=>c.textContent="Copy",1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{c.textContent="Hold to copy"});else c.textContent="Hold to copy";
+});
+function setSec(v,pass){sec=v;JPV.sec=v;try{if(v){localStorage.setItem(LSS,JSON.stringify(v));if(pass)localStorage.setItem(LSP,pass)}else{localStorage.removeItem(LSS);localStorage.removeItem(LSP)}}catch(_){}rerender()}
+document.addEventListener("submit",async e=>{
+  if(!e.target.classList.contains("unlockF"))return;e.preventDefault();
+  const err=e.target.parentNode.querySelector(".err"),pass=e.target.elements.pass.value;err.textContent="Unlocking…";
+  try{setSec(await unlock(pass),pass)}
   catch(x){err.textContent=window.crypto&&crypto.subtle?"That passcode didn't work. Check it and try again.":"Unlocking needs the https website, not a saved file."}
 });
+const JPV=window.JPV={sec,unlockBox};
 // tabs
-const tabs={shop:[$("tabShop"),$("shopView"),"#c8242b"],train:[$("tabTrain"),$("trainView"),"#2b2f36"]};
-function setTab(k){for(const n in tabs){const[b,v]=tabs[n];b.setAttribute("aria-selected",n===k);v.hidden=n!==k}
+let tab="shop";
+const tabs={shop:[$("tabShop"),$("shopView"),"#c8242b"],plan:[$("tabPlan"),$("planView"),"#2b2f36"],train:[$("tabTrain"),$("trainView"),"#2b2f36"]};
+function rerender(){if(tab==="train")render();else if(tab==="plan"&&window.Plan)window.Plan.render()}
+function setTab(k){tab=k;for(const n in tabs){const[b,v]=tabs[n];b.setAttribute("aria-selected",n===k);v.hidden=n!==k}
   document.querySelector('meta[name=theme-color]').setAttribute("content",tabs[k][2]);
   try{localStorage.setItem("jptab",k)}catch(e){}
-  if(k==="train")render();window.scrollTo(0,0)}
-$("tabShop").addEventListener("click",()=>setTab("shop"));
-$("tabTrain").addEventListener("click",()=>setTab("train"));
+  rerender();window.scrollTo(0,0)}
+for(const k in tabs)tabs[k][0].addEventListener("click",()=>{if(k==="plan"&&tab!=="plan"&&window.Plan)window.Plan.today();setTab(k)});
+window.Trains={show(id){st.open[id]=true;save();setTab("train");const el=document.querySelector(`article[data-trip="${id}"]`);if(el){const y=el.getBoundingClientRect().top+scrollY-($("trainView").querySelector(".tv-head").offsetHeight+8);window.scrollTo(0,y);el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}};
 let first="shop";try{first=localStorage.getItem("jptab")||"shop"}catch(e){}
-setTab(first==="train"?"train":"shop");
-setInterval(()=>{if(!$("trainView").hidden)tickNext()},30000);
+setTab(tabs[first]?first:"shop");
+setInterval(()=>{if(tab==="train")tickNext()},30000);
+try{const p=localStorage.getItem(LSP);if(p)unlock(p).then(v=>setSec(v,p)).catch(()=>{})}catch(e){}
 }

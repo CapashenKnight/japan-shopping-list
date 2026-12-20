@@ -42,7 +42,7 @@ h2 small{color:var(--mute);font-weight:500;font-size:13px}
 .maps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .maps .area{display:block;font-weight:500;font-size:12px;opacity:.85;padding-left:16px}
 .maps svg{vertical-align:-2px;margin-right:3px}
-.maps a{display:inline-block;line-height:1.3;padding:6px 12px 6px 10px;border-radius:14px!important;border-radius:999px;background:var(--blue);color:light-dark(#1d4a9e,#a9c4ff);font-size:13px;font-weight:800;text-decoration:none}
+.maps a{display:inline-block;line-height:1.3;padding:6px 12px 6px 10px;border-radius:14px;background:color-mix(in srgb,var(--cc,#1d4a9e) 13%,var(--card));color:light-dark(var(--cc,#1d4a9e),color-mix(in srgb,var(--cc,#a9c4ff) 45%,#fff));border-left:5px solid var(--cc,#1d4a9e);font-size:13px;font-weight:800;text-decoration:none}
 
 .pic{flex:none;width:60px;height:60px;border-radius:10px;background:#fff;object-fit:contain;border:1px solid var(--line)}
 .done .pic{opacity:.5}
@@ -156,6 +156,54 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .stop{background:#fff;border-radius:10px;border:1px solid #b9d3e6;padding:10px 12px;font-size:15px}
 .stop b{font-family:system-ui,sans-serif}
 .relock{display:block;margin:20px auto 0}
+.dchips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none;position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+.dchip{flex:none;width:52px;border:2px solid var(--cc);background:var(--card);color:var(--ink);border-radius:10px;padding:3px 0 4px;display:flex;flex-direction:column;align-items:center;font:inherit;cursor:pointer;line-height:1.1}
+.dchip small{font-size:10px;color:var(--mute)}
+.dchip b{font-size:19px;font-family:system-ui,sans-serif}
+.dchip i{font-style:normal;font-size:10px;font-weight:800;color:var(--cc)}
+.dchip.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #1fb5e8}
+.dchip[aria-pressed=true]{background:var(--cc);color:#fff}
+.dchip[aria-pressed=true] small,.dchip[aria-pressed=true] i{color:#fff}
+.pl-day{margin-top:12px}
+.pl-banner{display:flex;gap:12px;align-items:center;background:#2b2f36;color:#fff;border-radius:12px 12px 0 0;padding:10px 12px;border-bottom:6px solid var(--cc)}
+.pl-banner .carbox{background:var(--cc)}
+.pl-bt .jp{font-weight:800;font-size:17px;line-height:1.2}
+.pl-bt .en{font-size:12px;opacity:.8}
+.pl-bt .ttl{font-size:15px;font-weight:800;margin-top:3px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);padding:12px;border:1px solid var(--line);border-top:0}
+.opt{border:2px dashed var(--cc);border-radius:10px;padding:8px 10px;font-size:14px}
+.opt b{display:block;color:var(--cc)}
+.tl{list-style:none;margin:0;padding:12px 12px 6px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px}
+.tl li{display:grid;grid-template-columns:52px 1fr;gap:10px;position:relative;padding:0 0 14px}
+.tl li::before{content:"";position:absolute;left:61px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--cc);box-sizing:border-box}
+.tl li::after{content:"";position:absolute;left:66px;top:18px;bottom:0;width:2px;background:color-mix(in srgb,var(--cc) 35%,transparent)}
+.tl li:last-child::after{display:none}
+.tl .tt{font-family:system-ui,sans-serif;font-weight:800;font-variant-numeric:tabular-nums;font-size:16px;text-align:right}
+.tl .tx{padding-left:22px;font-size:15px}
+.tl li.untimed::before{width:8px;height:8px;left:63px;top:8px;background:var(--cc);border:0}
+.tl li.warn .tx{color:light-dark(#9b1a20,#ffb3b0);font-weight:800}
+.tlink{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:999px;padding:3px 10px;margin-left:4px;background:var(--cc);color:#fff;cursor:pointer;min-height:28px}
+.pl-note{margin:10px 4px;font-size:14px;color:var(--mute)}
+.pl-idea{margin:10px 0;font-size:14px;background:light-dark(#fff8d6,#3a3420);border:1px solid light-dark(#e9d27a,#6b5d27);border-radius:10px;padding:8px 10px}
+.pl-sec{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pl-sec h3,.pl-sec summary{margin:0 0 6px;font-size:15px;font-weight:800;cursor:pointer}
+.pl-sec ul{margin:4px 0 2px;padding-left:18px;font-size:14px}
+.pl-sec li{margin:4px 0}
+.pl-sec p{margin:4px 0;font-size:14px}
+.pl-small{font-size:13px;color:var(--mute)}
+.hotel{border-left:6px solid var(--cc)}
+.hlinks{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.hlinks a{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--cc) 13%,var(--card));color:var(--ink);font-size:14px;font-weight:800;text-decoration:none;min-height:36px}
+.pl-sec .code{margin:6px 0}
+.pl-sec .code small{color:var(--mute)}
+.pl-sec .copy{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.reels a{color:light-dark(#1d4a9e,#a9c4ff);font-weight:800}
+.shops{display:flex;flex-direction:column;gap:6px}
+.shop{display:block;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--cc) 10%,var(--card));border-left:5px solid var(--cc);border-radius:8px;padding:7px 10px;font-size:14px}
+.shop svg{vertical-align:-2px;margin-right:4px;color:var(--cc)}
+.shop span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.pl-nav{display:flex;justify-content:space-between;margin-top:16px}
+.trip.flash{outline:4px solid #1fb5e8;outline-offset:2px}
 #qrFull{position:fixed;inset:0;z-index:50;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
 #qrFull img{width:min(88vw,62vh);height:auto;image-rendering:pixelated}
 #qrCap{font-size:18px;font-weight:800;text-align:center}
@@ -182,6 +230,15 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 <label class="hide"><input type="checkbox" id="hideDone"> Hide items I already bought</label>
 <main id="list"></main>
 </div>
+<div id="planView" hidden>
+  <header class="tv-head">
+    <div class="carbox"><b>旅</b><small>trip</small></div>
+    <div class="tv-title"><div class="jp">旅程 · <span id="plCity"></span></div><div class="en">Schedule · <span id="plCityEn"></span></div></div>
+  </header>
+  <div class="tv-stripe" id="plStripe"></div>
+  <div class="dchips" id="plDays"></div>
+  <main id="plan"></main>
+</div>
 <div id="trainView" hidden>
   <header class="tv-head">
     <div class="carbox"><b id="tLeft">0</b><small>rides left</small></div>
@@ -194,6 +251,7 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 </div>
 <div class="tabs" role="tablist">
   <button id="tabShop" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7zm3 0a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Shopping</button>
+  <button id="tabPlan" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4m8-4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Schedule</button>
   <button id="tabTrain" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm-3 8h16M8 18l-2 3m10-3 2 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="14.5" r="1.2" fill="currentColor"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>Trains</button>
 </div>
 <div id="qrFull" hidden>
@@ -257,6 +315,9 @@ const STORES=[...new Set(ITEMS.map(i=>i.store))];
 const LS="jpshop-v1";
 const MAPS={"S": {"yodo": ["Yodobashi Akiba", "Yodobashi Camera Multimedia Akiba", "Tokyo · Akihabara"], "radio": ["Radio Kaikan", "Akihabara Radio Kaikan", "Tokyo · Akihabara"], "mand": ["Mandarake Akihabara", "Mandarake Complex Akihabara", "Tokyo · Akihabara"], "gbase": ["Gundam Base Tokyo", "The Gundam Base Tokyo DiverCity Tokyo Plaza", "Tokyo · Odaiba"], "ippodo": ["Ippodo Tea", "Ippodo Tea Kyoto Main Store", "Kyoto"], "tsujiri": ["Gion Tsujiri", "Gion Tsujiri Main Store Kyoto", "Kyoto · Gion"], "uji": ["Uji (matcha town)", "Byodoin Omotesando Uji", "Kyoto · Uji"], "kanzashi": ["Kanzashi shops, Gion", "kanzashi hair accessories shop Gion Kyoto", "Kyoto · Gion"], "higashi": ["Higashi Chaya, Kanazawa", "Higashi Chaya District Kanazawa", "Kanazawa"], "oni_kyoto": ["Onitsuka Tiger Kyoto", "Onitsuka Tiger Kyoto Shijo", "Kyoto"], "oni_ginza": ["Onitsuka Tiger Ginza", "Onitsuka Tiger Ginza", "Tokyo · Ginza"], "oni_omote": ["Onitsuka Tiger Omotesando", "Onitsuka Tiger Omotesando", "Tokyo · Omotesando"], "uq_kyoto": ["Uniqlo Kyoto", "UNIQLO Kyoto Kawaramachi", "Kyoto"], "uq_ginza": ["Uniqlo Ginza", "UNIQLO Ginza flagship store", "Tokyo · Ginza"], "pc_kyoto": ["Pokémon Center Kyoto", "Pokemon Center Kyoto Takashimaya", "Kyoto"], "pc_tokyo": ["Pokémon Center Mega Tokyo", "Pokemon Center Mega Tokyo Ikebukuro", "Tokyo · Ikebukuro"], "nin_kyoto": ["Nintendo Kyoto", "Nintendo KYOTO Takashimaya", "Kyoto"], "nin_tokyo": ["Nintendo Tokyo", "Nintendo TOKYO Shibuya Parco", "Tokyo · Shibuya"], "animate": ["Animate Akihabara", "Animate Akihabara", "Tokyo · Akihabara"], "jump": ["Jump Shop Tokyo Station", "Jump Shop Tokyo Station Character Street", "Tokyo · Tokyo Station"], "bookoff": ["Book Off Akihabara", "BOOKOFF Akihabara", "Tokyo · Akihabara"], "potato": ["Super Potato", "Super Potato Akihabara", "Tokyo · Akihabara"], "surugaya": ["Surugaya Akihabara", "Surugaya Akihabara", "Tokyo · Akihabara"], "sega": ["GiGO Akihabara (Sega)", "GiGO Akihabara", "Tokyo · Akihabara"], "cardrush": ["Card Rush Akihabara", "Card Rush Akihabara", "Tokyo · Akihabara"], "yellow": ["Yellow Submarine Akihabara", "Yellow Submarine Akihabara", "Tokyo · Akihabara"], "capcom": ["Capcom Store Tokyo", "Capcom Store Tokyo Shibuya Parco", "Tokyo · Shibuya"], "donki_kyoto": ["Don Quijote Kyoto", "Don Quijote Kyoto Kawaramachi", "Kyoto"], "donki_aki": ["Don Quijote Akihabara", "Don Quijote Akihabara", "Tokyo · Akihabara"], "kyoto_st": ["Kyoto Station", "Kyoto Station", "Kyoto"], "gashapon": ["Gashapon Dept. Store", "Gashapon Department Store Ikebukuro", "Tokyo · Ikebukuro"], "tokyo_st": ["Tokyo Station (Gransta)", "Gransta Tokyo Station", "Tokyo · Tokyo Station"], "narita": ["Narita Airport T1", "Narita International Airport Terminal 1", "Narita · flight home"], "hakuichi": ["Hakuichi, Kanazawa", "Hakuichi Higashiyama Kanazawa", "Kanazawa"], "malebranche": ["Malebranche Kyoto Station", "Malebranche Kyoto Station", "Kyoto"], "kura": ["Kura Sushi", "Kura Sushi", "Any city"]}, "M": {"j1": ["yodo", "radio", "mand", "gbase"], "j2": ["gbase", "mand", "radio"], "j3": ["yodo", "gbase"], "j4": ["yodo", "gbase"], "m1": ["ippodo", "tsujiri", "uji"], "m2": ["kanzashi", "higashi"], "m3": ["oni_kyoto", "oni_ginza", "oni_omote"], "m4": ["uq_kyoto", "uq_ginza"], "m5": ["uq_kyoto", "uq_ginza"], "m6": ["uq_kyoto", "uq_ginza"], "m7": ["uq_kyoto", "uq_ginza"], "m8": ["uq_kyoto", "uq_ginza"], "l1": ["pc_kyoto", "pc_tokyo"], "l2": ["animate", "jump"], "l3": ["nin_kyoto", "nin_tokyo"], "je1": ["pc_kyoto", "pc_tokyo"], "je2": ["jump", "animate"], "je3": ["nin_kyoto", "nin_tokyo"], "c1": ["bookoff", "mand"], "c2": ["jump", "animate"], "c3": ["pc_kyoto", "pc_tokyo"], "c4": ["sega", "potato"], "p1": ["nin_kyoto", "nin_tokyo"], "p2": ["pc_kyoto", "pc_tokyo"], "p3": ["animate", "jump"], "cu1": ["pc_kyoto", "pc_tokyo"], "cu2": ["nin_kyoto", "nin_tokyo"], "cu3": ["animate", "mand"], "cu4": ["surugaya", "potato"], "ma1": ["cardrush", "yellow", "pc_tokyo"], "ma2": ["animate", "mand"], "ma3": ["nin_kyoto", "nin_tokyo"], "ma4": ["donki_kyoto", "donki_aki"], "a1": ["capcom"], "s1": ["donki_kyoto", "kyoto_st"], "s2": ["gashapon"], "e1": ["tokyo_st", "narita"], "e2": ["tokyo_st"], "e3": ["malebranche"], "e4": ["kyoto_st"], "e5": ["hakuichi"], "e6": ["donki_kyoto", "donki_aki"], "e7": ["narita"], "e8": ["tokyo_st", "narita"], "x1": ["kura"]}};
 const mapUrl=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const CITYC=[["Kyoto","#7d3c98"],["Kanazawa","#b07d12"],["Nagano","#2e7d5b"],["Tokyo","#d23c2c"],["Narita","#13448f"]];
+const cityColor=a=>(CITYC.find(([k])=>a.startsWith(k))||["","#6f645c"])[1];
+window.SHOP={ITEMS,MAPS,cityColor};
 
 const imgSrc=id=>"img/"+id+".webp";
 let st={got:{},pick:{}};
@@ -281,7 +342,7 @@ function rowHTML(i,showWho){
 ${imgSrc(i.id)?`<img class="pic" alt="" src="${imgSrc(i.id)}">`:""}
 <div class="body"><div class="t">${esc(i.item)}${p==="M"?'<span class="tag M">Must buy</span>':p==="T"?'<span class="tag T">Top pick</span>':""}</div>
 ${showWho?`<div class="who">For ${esc(i.who)}</div>`:""}
-<div class="w">${esc(i.where)}</div>${i.note?`<div class="n">${esc(i.note)}</div>`:""}${(MAPS.M[i.id]||[]).length?`<div class="maps">${MAPS.M[i.id].map(k=>`<a href="${esc(mapUrl(MAPS.S[k][1]))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>${esc(MAPS.S[k][0])}<span class="area">${esc(MAPS.S[k][2])}</span></a>`).join("")}</div>`:""}</div>
+<div class="w">${esc(i.where)}</div>${i.note?`<div class="n">${esc(i.note)}</div>`:""}${(MAPS.M[i.id]||[]).length?`<div class="maps">${MAPS.M[i.id].map(k=>`<a href="${esc(mapUrl(MAPS.S[k][1]))}" target="_blank" rel="noopener" style="--cc:${cityColor(MAPS.S[k][2])}"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>${esc(MAPS.S[k][0])}<span class="area">${esc(MAPS.S[k][2])}</span></a>`).join("")}</div>`:""}</div>
 ${i.pri!=="M"?`<button class="star" data-a="pick" aria-pressed="${p==="T"}" aria-label="Make top pick for ${esc(i.who)}">★</button>`:""}
 </div>`;
 }
@@ -330,6 +391,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 }
 </script>
 <script src="tickets.js"></script>
+<script src="schedule.js"></script>
 <script src="trains.js"></script>
 </body>
 </html>
