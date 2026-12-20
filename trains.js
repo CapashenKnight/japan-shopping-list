@@ -38,13 +38,12 @@ const dayInfo=d=>{const x=new Date(d+"T12:00:00+09:00"),m=+d.slice(5,7),dd=+d.sl
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS="jptrains-v1",LSS="jptrains-secret";
-let st={ridden:{},names:{},seats:{},open:{}};
+let st={ridden:{},seats:{},open:{}};
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)st=Object.assign(st,s)}catch(e){}
 let sec=null;try{sec=JSON.parse(localStorage.getItem(LSS)||"null")}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
 const isRidden=t=>t.id in st.ridden?st.ridden[t.id]:arrOf(t)<new Date();
 const seatsOf=t=>st.seats[t.id]||t.seats;
-const nameOf=(t,s)=>(st.names[t.id]||{})[s]||"";
 
 function strip(t){
   const sts=[t.legs[0].from,...t.legs.map(l=>l.to)],n=sts.length;
@@ -59,17 +58,13 @@ function seatmap(t,l){
   if(!rows.length)return"";
   const cols=l.layout.split("");
   return`<div class="seatmap"><div class="cap"><span>${l.green?"Green car (グリーン車)":"Ordinary car"} · car ${esc(l.car)}</span><span>Window ◂ A · ${esc(cols.filter(c=>c!=="_").pop())} ▸ Window</span></div>`+
-   rows.map(r=>`<div class="srow"><span class="rn">${r}</span>`+cols.map(c=>{if(c==="_")return'<span class="aisle"></span>';const s=r+c,o=ours.includes(s),nm=o?nameOf(t,s):"";return`<button class="seat${o?" ours":""}" data-seat="${s}" data-trip="${t.id}"${o?"":" tabindex=\"-1\""} aria-label="Seat ${s}${o?(nm?", "+esc(nm):", ours"):""}">${s}${o?`<span class="nm">${nm?esc(nm):"＋name"}</span>`:""}</button>`}).join("")+`</div>`).join("")+`</div>`;
+   rows.map(r=>`<div class="srow"><span class="rn">${r}</span>`+cols.map(c=>{if(c==="_")return'<span class="aisle"></span>';const s=r+c,o=ours.includes(s);return`<span class="seat${o?" ours":""}" role="img" aria-label="Seat ${s}${o?", ours":""}">${s}</span>`}).join("")+`</div>`).join("")+`</div>`;
 }
 function tix(t){
   const s=sec&&sec[t.id];
   if(!sec)return t.legs||t.id==="v0103"?`<div class="locked">🔒 QR and booking codes are locked. Unlock them once at the top of this tab.</div>`:"";
   if(!s)return"";
   return`<div class="tix">${s.qr?`<button class="qrbtn" data-qr="${t.id}" aria-label="Show QR full screen"><img src="${s.qr}" alt="">Tap to enlarge</button>`:""}<div class="codes">${s.codes.map(([k,v])=>`<div class="code"><div><small>${esc(k)}</small><span>${esc(v)}</span></div><button class="copy" data-copy="${esc(v)}">Copy</button></div>`).join("")}${t.qrNote&&s.qr?`<div class="tixnote">${esc(t.qrNote)}</div>`:""}</div></div>`;
-}
-function names(t){
-  const ss=seatsOf(t);if(!ss.length)return"";
-  return`<details class="names" id="nm-${t.id}"${st.open["nm-"+t.id]?" open":""}><summary>Who sits where</summary><div class="grid">`+ss.map(s=>`<label for="n-${t.id}-${s}">${s}</label><input id="n-${t.id}-${s}" data-name="${t.id}" data-s="${s}" value="${esc(nameOf(t,s))}" placeholder="Name" autocomplete="off">`).join("")+`<button class="btn light" data-copyprev="${t.id}">Same people as the last train</button></div></details>`;
 }
 function tripCard(t){
   const r=isRidden(t),L=LINES[t.legs?t.legs[0].line:t.line],di=dayInfo(t.date),expanded=!r||st.open[t.id];
@@ -84,7 +79,7 @@ function tripCard(t){
       if(i===0&&t.xfer)body+=`<div class="xfer"><b>乗換 Change at ${esc(ST[t.xfer.at][1])} · ${t.xfer.min} min</b><ol>${t.xfer.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`;
     });
     if(t.tbc)body+=`<div class="tbc"><span>Our seats (to confirm):</span><input data-seats="${t.id}" value="${esc(seatsOf(t).join(" "))}" placeholder="e.g. 3A 3B 3C 4A 4B" autocomplete="off"></div>`;
-    body+=names(t)+tix(t);
+    body+=tix(t);
   }else{
     head=`<div class="carbox"><b>${t.type==="flight"?"✈":"🚐"}</b><small>${t.type==="flight"?"便":"車"}</small></div><div class="tt"><div class="jp">${esc(t.jp)}</div><div class="en">${di.en} · ${esc(t.en)}</div></div><div class="tm">${t.dep}</div>`;
     body=`<div class="stop"><b>${t.dep}</b> · ${esc(t.place)}</div>${t.note?`<div class="note">${esc(t.note)}</div>`:""}${t.warn?`<div class="warn">${esc(t.warn)}</div>`:""}${tix(t)}`;
@@ -158,23 +153,11 @@ $("trains").addEventListener("click",e=>{
     if(navigator.clipboard)navigator.clipboard.writeText(v).then(done,()=>{c.textContent="Hold to copy"});else c.textContent="Hold to copy";return}
   const r=e.target.closest("[data-ride]");if(r){const t=TRIPS.find(x=>x.id===r.dataset.ride);st.ridden[t.id]=!isRidden(t);delete st.open[t.id];save();render();return}
   const m=e.target.closest("[data-more]");if(m){st.open[m.dataset.more]=!st.open[m.dataset.more];save();render();return}
-  const s=e.target.closest(".seat.ours");if(s){st.open["nm-"+s.dataset.trip]=true;save();const d=$("nm-"+s.dataset.trip);if(d){d.open=true;const i=$(`n-${s.dataset.trip}-${s.dataset.seat}`);i&&i.focus()}return}
-  const p=e.target.closest("[data-copyprev]");
-  if(p){const id=p.dataset.copyprev,idx=TRIPS.findIndex(x=>x.id===id),t=TRIPS[idx];
-    const prev=TRIPS.slice(0,idx).reverse().find(x=>x.legs&&st.names[x.id]&&Object.values(st.names[x.id]).some(v=>v));
-    if(!prev){p.textContent="No names on an earlier train yet";return}
-    const pn=seatsOf(prev).map(s=>nameOf(prev,s));st.names[id]={};seatsOf(t).forEach((s,i)=>{if(pn[i])st.names[id][s]=pn[i]});st.open["nm-"+id]=true;save();render();return}
   if(e.target.id==="relock"){sec=null;try{localStorage.removeItem(LSS)}catch(_){}render()}
 });
-$("trains").addEventListener("toggle",e=>{if(e.target.matches("details.names")){st.open[e.target.id]=e.target.open;save()}},true);
 $("trains").addEventListener("change",e=>{
   const s=e.target.closest("[data-seats]");
   if(s){const v=(s.value.toUpperCase().match(/\d{1,2}[A-E]/g)||[]);st.seats[s.dataset.seats]=[...new Set(v)];save();render()}
-});
-$("trains").addEventListener("input",e=>{
-  const n=e.target.closest("[data-name]");if(!n)return;
-  const id=n.dataset.name,v=n.value.trim();(st.names[id]=st.names[id]||{})[n.dataset.s]=v;save();
-  document.querySelectorAll(`.seat[data-trip="${id}"][data-seat="${n.dataset.s}"] .nm`).forEach(x=>x.textContent=v||"＋name");
 });
 $("trains").addEventListener("submit",async e=>{
   if(e.target.id!=="unlockF")return;e.preventDefault();
