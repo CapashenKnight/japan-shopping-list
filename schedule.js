@@ -91,6 +91,7 @@ const DAYS=[
    {t:"",x:"Back to Kyoto."}],
   note:ADRIAN,shops:["uji"],shopNote:"Uji is on the JR Nara Line, between Kyoto and Nara."},
  {d:"2026-12-25",city:"kanazawa",title:"Kyoto to Kanazawa",night:"kanazawa",items:[
+   {t:"",x:"Ask the Hilton reception ahead of time to book 2 Toyota Alphard taxis (big vans with room for all the bags) to Kyoto Station, in time for the 13:10 train."},
    {t:"",x:"Check out of the Hilton Kyoto."},
    {t:"",x:"Taxi to Kyoto Station: show the driver this. Don't say \"Shinkansen\": that takes you to the south (Hachijo) side, and the Thunderbird leaves from platform 0 on the north (Karasuma) side, next to the JR Central Gate.",big:"京都駅 烏丸中央口",bigEn:"Kyōto-eki, Karasuma chūō-guchi (Kyoto Station, Karasuma Central Exit)"},
    {t:"13:10",x:"Thunderbird 23 from Kyoto, platform 0. Green Car, car 1.",trip:"t1225"},
