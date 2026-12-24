@@ -92,6 +92,7 @@ const DAYS=[
   note:ADRIAN,shops:["uji"],shopNote:"Uji is on the JR Nara Line, between Kyoto and Nara."},
  {d:"2026-12-25",city:"kanazawa",title:"Kyoto to Kanazawa",night:"kanazawa",items:[
    {t:"",x:"Check out of the Hilton Kyoto."},
+   {t:"",x:"Taxi to Kyoto Station: show the driver this. Don't say \"Shinkansen\": that takes you to the south (Hachijo) side, and the Thunderbird leaves from platform 0 on the north (Karasuma) side, next to the JR Central Gate.",big:"京都駅 烏丸中央口",bigEn:"Kyōto-eki, Karasuma chūō-guchi (Kyoto Station, Karasuma Central Exit)"},
    {t:"13:10",x:"Thunderbird 23 from Kyoto, platform 0. Green Car, car 1.",trip:"t1225"},
    {t:"14:03",x:"Arrive Tsuruga. 38 minutes to change."},
    {t:"14:41",x:"Tsurugi 26 from Tsuruga, platform 11. Green Car, car 11.",trip:"t1225"},
@@ -176,7 +177,7 @@ ${h.rooms.map(r=>`<div class="code"><div><small>${esc(r[0])}</small><span>${esc(
 }
 function dayHTML(i){
   const day=DAYS[i],C=CITY[day.city],d=di(day.d),sec=window.JPV&&window.JPV.sec;
-  const tl=day.items.map(it=>`<li class="${it.t?"":"untimed"}${it.warn?" warn":""}"><span class="tt">${esc(it.t)}</span><span class="tx">${esc(it.x)}${it.trip?` <button class="tlink" data-trip="${it.trip}">${it.trip[0]==="t"?"🚄 Ticket":it.trip[0]==="f"?"✈ Flight":"🚐 Ride"} ›</button>`:""}</span></li>`).join("");
+  const tl=day.items.map(it=>`<li class="${it.t?"":"untimed"}${it.warn?" warn":""}"><span class="tt">${esc(it.t)}</span><span class="tx">${esc(it.x)}${it.big?`<span class="taxi"><b>${esc(it.big)}</b><small>${esc(it.bigEn||"")}</small></span>`:""}${it.trip?` <button class="tlink" data-trip="${it.trip}">${it.trip[0]==="t"?"🚄 Ticket":it.trip[0]==="f"?"✈ Flight":"🚐 Ride"} ›</button>`:""}</span></li>`).join("");
   let h=`<div class="pl-day" style="--cc:${C.c}">
 <div class="pl-banner"><div class="carbox"><b>${i+1}</b><small>日目 day</small></div><div class="pl-bt"><div class="jp">${d.jp} · ${C.jp}</div><div class="en">${d.en} · ${esc(C.en)}</div><div class="ttl">${esc(day.title)}</div></div></div>`;
   if(day.options)h+=`<div class="opts">${day.options.map(o=>`<div class="opt"><b>${esc(o[0])}</b><span>${esc(o[1])}</span></div>`).join("")}</div>`;
