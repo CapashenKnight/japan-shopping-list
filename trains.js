@@ -17,6 +17,7 @@ const TRIPS=[
   xfer:{at:"TYO",min:24,steps:["The Narita Express stops deep underground (B5). Take the escalators up.","Follow the blue 東海道新幹線 Tokaido Shinkansen signs to the Shinkansen transfer gate.","Go up to platform 17 (changed from 16) for the Nozomi 265, and find car 8 on the floor markings. Allow 15 minutes, it is a long walk."]}},
  {id:"v1226",date:"2026-12-26",type:"van",line:"van",jp:"白川郷・飛騨古川・高山",en:"Tour van: Shirakawa-go, Hida Furukawa, Takayama",dep:"08:00",place:"Hyatt House Kanazawa lobby",note:"Day tour with Adrián."},
  {id:"t1225",date:"2026-12-25",type:"train",seats:["3A","3B","3C","4A","4B"],qrNote:"One QR for both trains (5 tickets).",
+  pre:{title:"🚕 Taxi to the station",big:"京都駅 烏丸中央口",en:"Kyōto-eki, Karasuma chūō-guchi (Kyoto Station, Karasuma Central Exit)",steps:["Ask the Hilton reception to book 2 Toyota Alphard taxis for all the bags.","Show the driver the Japanese above. Don't say \"Shinkansen\": that takes you to the south (Hachijo) side.","The Thunderbird leaves from platform 0 on the north (Karasuma) side, next to the JR Central Gate.","Platforms can change on the day: check the boards for Thunderbird 23 (サンダーバード23号)."]},
   legs:[
    {line:"tb",jp:"サンダーバード23号",en:"Thunderbird 23",from:"KYO",to:"TRG",dep:"13:10",arr:"14:03",plat:"0",car:"1",green:true,layout:"AB_CD"},
    {line:"hok",jp:"つるぎ26号",en:"Tsurugi 26 (Hokuriku Shinkansen)",from:"TRG",to:"KNZ",dep:"14:41",arr:"15:39",plat:"11",car:"11",green:true,layout:"AB_CD"}],
@@ -74,6 +75,7 @@ function tripCard(t){
     const a=t.legs[0].from,b=t.legs[t.legs.length-1].to;
     head=`<div class="carbox"><b>${esc(t.legs[0].car)}</b><small>号車</small></div><div class="tt"><div class="jp">${ST[a][0]} → ${ST[b][0]}</div><div class="en">${di.en} · ${esc(ST[a][1])} → ${esc(ST[b][1])}</div></div><div class="tm">${t.legs[0].dep}</div>`;
     body=strip(t);
+    if(t.pre)body+=`<div class="xfer"><b>${esc(t.pre.title)}</b><span class="taxi"><b>${esc(t.pre.big)}</b><small>${esc(t.pre.en)}</small></span><ol>${t.pre.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
     t.legs.forEach((l,i)=>{
       const C=LINES[l.line];
       body+=`<div class="leg" style="--c:${C.c};--c2:${C.c2}"><div class="lname"><span class="jp">${esc(l.jp)}</span><span class="en">${esc(l.en)}</span></div><div class="facts"><div class="fact big"><b>${esc(l.plat)}</b><small>番線<i>Platform</i></small></div><div class="fact big"><b>${esc(l.car)}</b><small>号車<i>Car</i></small></div><div class="fact"><b>${l.dep}</b><small>${esc(ST[l.from][1].replace(" T1",""))}<i>Departs</i></small></div><div class="fact"><b>${l.arr}</b><small>${esc(ST[l.to][1])}<i>Arrives</i></small></div></div>${seatmap(t,l)}</div>`;
